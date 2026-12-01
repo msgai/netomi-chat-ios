@@ -1,6 +1,15 @@
+---
+title: UI theming
+summary: Code-level overrides for chat colors, header, footer, bubbles and light/dark theme mode.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-01
+---
+
 # UI Theming
 
-[← Back to documentation index](../README.md)
+[← Back to README](../README.md)
 
 > **What this guide covers:** how to override the chat's visual styling in code: colors, the header, footer, message bubbles, other UI elements, and dark mode.
 >
@@ -541,6 +550,6 @@ NetomiChat.shared.launch()
 
 ### ➡️ Related
 
-- Open the chat after styling → **[Usage](usage.md)**
+- Open the chat after styling → **[Usage](integration.md)**
 - Customize the initial menu shown to users → **[Advanced](advanced.md)**
-- Theming not taking effect? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- Theming not taking effect? → **[Troubleshooting & FAQ](runbook.md)**

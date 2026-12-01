@@ -1,6 +1,15 @@
+---
+title: Events and authentication
+summary: JWT authentication, SDK-to-app events, app-to-SDK events and error-event masking for the iOS Chat SDK.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-01
+---
+
 # Events & Authentication
 
-[← Back to documentation index](../README.md)
+[← Back to README](../README.md)
 
 > **What this guide covers:** identifying users, authenticating them with JWT, receiving events **from** the SDK, and sending events **to** the SDK.
 >
@@ -168,7 +177,7 @@ case .error:
 | `event_payload` | Dictionary with `type`, `statusCode`, `statusMessage`, `error` and `exceptionCode`. Fields without a value are omitted. |
 | `error_details` | A single readable summary string, for example `Code: 403 \| Bot reference ID is invalid or not found.`. |
 
-> ℹ️ A failed initialization can also produce a general `.error` event describing the failed request. Use `event_sub_type` to tell the two apart. The values are listed in [Usage](usage.md#optional-handle-initialization-errors).
+> ℹ️ A failed initialization can also produce a general `.error` event describing the failed request. Use `event_sub_type` to tell the two apart. The values are listed in [Usage](integration.md#optional-handle-initialization-errors).
 
 ---
 
@@ -331,7 +340,7 @@ do {
 
 ### ➡️ Related
 
-- Launch the chat (with or without a JWT) → **[Usage](usage.md)**
+- Launch the chat (with or without a JWT) → **[Usage](integration.md)**
 - Pass extra metadata or custom headers → **[Advanced](advanced.md)**
-- JWT handling, consent, and PII → **[Security & Privacy](security-and-privacy.md)**
-- Auth or event issues? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- JWT handling, consent, and PII → **[Security & Privacy](security.md)**
+- Auth or event issues? → **[Troubleshooting & FAQ](runbook.md)**

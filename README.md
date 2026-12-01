@@ -1,150 +1,77 @@
-# Netomi Mobile Chat SDK (iOS)
+---
+title: Netomi Mobile Chat SDK (iOS)
+summary: Swift Package that adds the Netomi AI chat experience to UIKit and SwiftUI iOS apps.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-01
+---
+
+# netomi-chat-ios
 
 ## Overview
 
-The **Netomi iOS Chat SDK** adds a fully managed AI chat experience to your
-app. It supports:
+The Netomi iOS Chat SDK adds a managed AI chat experience to a host app: rich media responses, attachments and forms, live agent handoff, push notifications (using the host app's own APNs/FCM token), dashboard- or code-driven styling, optional JWT-authenticated sessions, and optional voice input. UIKit and SwiftUI are both supported (iOS 16+).
 
-- 💬 Rich media responses, file attachments, and forms
-- 🧑‍💼 Live agent handoff
-- 🔔 Push notifications (via your app's own APNs/FCM token)
-- 🎨 Flexible UI styling (via the Netomi Dashboard or in code)
-- 🔐 Optional JWT-authenticated sessions
-- 🎙️ Voice input/output
+This repository is the **distribution package** for the SDK: `Package.swift`, thin Swift wrapper targets, and two example apps. The chat engine itself ships as a prebuilt binary (`NetomiCore.xcframework`); its source is not in this repo.
 
----
+## Architecture
 
-## 📚 Documentation
+Swift Package `NetomiChatSDK` with three library products layered on one binary target. Details, target graph and design notes: [Architecture](docs/architecture.md).
 
-### 📦 [Installation](docs/installation.md)
+This is a single-package repo, so there are no per-module READMEs. Additional deep dives:
 
-Prerequisites, Swift Package Manager, CocoaPods (no longer supported) with a migration guide, and managed dependencies.
-**Read this when** you are adding the SDK to a project for the first time, or migrating off CocoaPods.
+- [UI Theming](docs/ui-theming.md)
+- [Push Notifications](docs/push-notifications.md)
+- [Events & Authentication](docs/events-and-auth.md)
+- [Advanced](docs/advanced.md)
+- [Migration Guide](docs/migration.md)
 
-### 🚀 [Usage](docs/usage.md)
-
-Initialize, launch, hide, resume, and reset the chat.
-**Read this when** you need the core chat lifecycle.
-
-### 🎨 [UI Theming](docs/ui-theming.md)
-
-Customize colors, headers, footers, message bubbles, and other visual styling in code.
-**Read this when** the Netomi Dashboard styling is not enough.
-
-### 🔔 [Push Notifications](docs/push-notifications.md)
-
-Register device push tokens, and handle token refresh.
-**Read this when** chat replies should arrive as push notifications.
-
-### 🔐 [Events & Authentication](docs/events-and-auth.md)
-
-Use JWT auth, receive SDK events, send events back, and handle reauthorization.
-**Read this when** your bot uses authenticated sessions or you need event callbacks.
-
-### ⚙️ [Advanced](docs/advanced.md)
-
-Initial menus, custom parameters, custom API headers, audio session, and logging.
-**Read this when** you need finer control beyond the basic flow.
-
-### 🔐 [Security & Privacy](docs/security-and-privacy.md)
-
-The bundled privacy manifest and guidance for keeping secrets and PII out of the SDK.
-**Read this when** you are preparing an App Store submission or a privacy review.
-
-### 🛠️ [Troubleshooting & FAQ](docs/troubleshooting.md)
-
-Common issues, debugging guidance, and frequently asked questions.
-**Read this when** something isn't working or you want a quick answer.
-
-### 🔄 [Migration Guide](docs/migration.md)
-
-Removed APIs and their replacements.
-**Read this when** upgrading and your build reports a missing `setFCMToken`, `typingMessageCornerRadius` or `sendBackgroundColor`.
-
----
-
-## ⚡ Quick Start
-
-The three steps below get a basic chat running. See [Installation](docs/installation.md) and [Usage](docs/usage.md) guides for full details and options.
-
-### 1. Install
-
-Add the package with **Swift Package Manager** (recommended) using tag
-`2.5.0`:
+## Getting started
 
 ```text
-https://github.com/msgai/netomi-chat-ios.git
+Xcode > Project > Package Dependencies > https://github.com/msgai/netomi-chat-ios.git  (tag 2.5.0)
+Add product: Netomi
 ```
-
-> ⚠️ CocoaPods is **no longer supported** (base pod and the `/Analytics` subspec alike): Netomi no longer publishes new `NetomiChatSDK` CocoaPods releases. Swift Package Manager is the only supported method. See [Installation](docs/installation.md#migrating-from-cocoapods-to-swift-package-manager) for the full timeline and CocoaPods → SPM migration guide.
-
-### 2. Initialize (once, at app launch)
 
 ```swift
 import Netomi
-
-NetomiChat.shared.initialize(
-    botRefId: "YOUR_BOT_REF_ID",
-    env: .USProd
-)
+NetomiChat.shared.initialize(botRefId: "YOUR_BOT_REF_ID", env: .USProd)  // once, at app launch
+NetomiChat.shared.launch()                                              // e.g. on button tap
 ```
 
-### 3. Launch the chat
+Full steps (optional products, CocoaPods migration, example apps): [Getting started](docs/getting-started.md).
 
-```swift
-NetomiChat.shared.launch()
-```
+## Configuration
 
-For prefilled queries, custom animations, async launch confirmation,
-hiding/resuming, and more, continue to the [Usage](docs/usage.md) guide.
+See [Configuration](docs/configuration.md).
 
----
+## Security and access
 
-## ✅ Prerequisites (at a glance)
+See [Security](docs/security.md) (privacy manifest, JWT handling, keeping secrets and PII out of the SDK).
 
-- iOS 16 or later
-- Xcode 26+
-- UIKit or SwiftUI (both supported)
-- Swift Package Manager. CocoaPods is no longer supported for new integrations. Manual framework integration is **not** supported.
-- Your Netomi bot credentials (`botRefId`, `environment`)
+## Operations and troubleshooting
 
-Full details, including managed dependency versions, are in [Installation](docs/installation.md).
+See [Runbook](docs/runbook.md) (debugging, common issues, FAQ).
 
----
+## Integration guide
 
-## 🧪 Example Apps
+See [Integration guide](docs/integration.md) for initialising, launching, hiding, resuming and resetting the chat.
 
-Two example iOS apps are included in `/Example`, both integrating the SDK via Swift Package Manager.
+## Deployment and release
 
-### UIKit example
+See [Deployment](docs/deployment.md).
 
-1. Open `Example/UIKIt/NetomiSampleApp.xcodeproj`.
-2. In `HomeViewController.swift`, replace the `botRefId` placeholder and `env` with your
-   own values.
-3. Build & run on a simulator or device.
+## Testing
 
-### SwiftUI example
+See [Testing](docs/testing.md).
 
-1. Open `Example/SwiftUI/NetomiSwiftUISampleApp.xcodeproj`.
-2. In `NetomiSwiftUISampleAppApp.swift`, replace the `botRefId` placeholder and `env` with your
-   own values.
-3. Build & run on a simulator or device.
+## Contributing
 
----
+See [Contributing](docs/contributing.md).
 
-## 🛠 Support
+## Owner and getting help
 
-For SDK issues or integration help:
-
-- 📘 [Netomi Website](https://www.netomi.com)
-- 📩 [support@netomi.com](mailto:support@netomi.com)
-
----
-
-## 📄 License
-
-```text
-© 2026 Netomi. All rights reserved.
-The Netomi Mobile Chat SDK may include its own license terms.
-Refer to Netomi's official documentation for legal details.
-```
+- Owner: Netomi Mobile SDK Team
+- Status: active
+- Help: [support@netomi.com](mailto:support@netomi.com) or [netomi.com](https://www.netomi.com)
