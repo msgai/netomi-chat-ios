@@ -1,6 +1,15 @@
+---
+title: Push notifications
+summary: How to hand an APNs or FCM device token to the iOS Chat SDK and keep it fresh.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-01
+---
+
 # Push Notifications
 
-[← Back to documentation index](../README.md)
+[← Back to README](../README.md)
 
 > **What this guide covers:** how to give the SDK a device push token so chat replies can be delivered to your users as push notifications.
 >
@@ -124,6 +133,6 @@ There is no separate "update" call. Calling `setPushToken(_:)` with the new valu
 
 ### ➡️ Related
 
-- Open and manage the chat → **[Usage](usage.md)**
+- Open and manage the chat → **[Usage](integration.md)**
 - React to SDK events → **[Events & Authentication](events-and-auth.md)**
-- More push help → **[Troubleshooting & FAQ](troubleshooting.md)**
+- More push help → **[Troubleshooting & FAQ](runbook.md)**

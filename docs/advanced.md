@@ -1,10 +1,19 @@
+---
+title: Advanced
+summary: Initial menu, custom parameters, custom API headers, audio session and logging controls for the iOS Chat SDK.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-01
+---
+
 # Advanced
 
-[← Back to documentation index](../README.md)
+[← Back to README](../README.md)
 
 > **What this guide covers:** optional controls beyond the basic launch flow: custom menus, custom parameters, API headers, audio session behavior, and logging.
 >
-> **Read this when:** the [Usage](usage.md) flow works, but you need extra control over a specific behavior.
+> **Read this when:** the [Usage](integration.md) flow works, but you need extra control over a specific behavior.
 >
 > 💡 Each section below is **independent and optional**. Use only the sections relevant to your app. Looking for **push notifications**? See **[Push Notifications](push-notifications.md)**.
 
@@ -137,8 +146,8 @@ NetomiChat.shared.setupLogging(level: .info)
 
 ### ➡️ Related
 
-- Core launch & lifecycle → **[Usage](usage.md)**
+- Core launch & lifecycle → **[Usage](integration.md)**
 - Push notification setup → **[Push Notifications](push-notifications.md)**
 - JWT auth and events → **[Events & Authentication](events-and-auth.md)**
-- Consent, privacy manifest, secrets → **[Security & Privacy](security-and-privacy.md)**
-- Something not working? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- Consent, privacy manifest, secrets → **[Security & Privacy](security.md)**
+- Something not working? → **[Troubleshooting & FAQ](runbook.md)**
