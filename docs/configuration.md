@@ -24,6 +24,8 @@ The SDK has no config files or environment variables. It is configured through c
 | `isDynamicEnv` | Optional; `true` only if the bot uses dynamic SDK configuration. |
 | `errorHandler` | Optional; main-thread callback on failure. Error table in [Integration guide](integration.md#optional-handle-initialization-errors). |
 
+The `env` cases come from the `NetomiCore` binary, which is not in this repo; the example apps use `.USProd`, and a comment in `HomeViewController.swift` also mentions `.INProd`. Confirm the region for your bot with Netomi support.
+
 Repeating `initialize` with identical values is ignored; changing any value resets state.
 
 ## Package products
