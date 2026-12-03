@@ -1,4 +1,15 @@
+---
+title: Migration
+summary: Removed deprecated APIs in the Netomi iOS Chat SDK and their replacements.
+owner: Netomi Mobile SDK Team
+status: active
+type: library
+lastReviewed: 2026-05-20
+---
+
 # Migration Guide
+
+[← Back to documentation index](../README.md)
 
 Removed APIs and how to update your code. Each entry shows what to change; the replacement APIs are already available in earlier releases, so you can migrate **before** upgrading.
 
@@ -50,4 +61,4 @@ See [UI Theming](ui-theming.md) for the footer options.
 
 - Push token setup → **[Push Notifications](push-notifications.md)**
 - Styling options → **[UI Theming](ui-theming.md)**
-- Something not working → **[Troubleshooting & FAQ](troubleshooting.md)**
+- Something not working → **[Runbook](runbook.md)**
