@@ -1,3 +1,12 @@
+---
+title: Push notifications
+summary: Handing an APNs or FCM device token to the SDK with setPushToken and handling token refresh.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-03
+---
+
 # Push Notifications
 
 [← Back to documentation index](../README.md)
@@ -126,4 +135,4 @@ There is no separate "update" call. Calling `setPushToken(_:)` with the new valu
 
 - Open and manage the chat → **[Usage](usage.md)**
 - React to SDK events → **[Events & Authentication](events-and-auth.md)**
-- More push help → **[Troubleshooting & FAQ](troubleshooting.md)**
+- More push help → **[Runbook](runbook.md)**

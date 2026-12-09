@@ -1,4 +1,13 @@
-# Security & Privacy
+---
+title: Security and access
+summary: Privacy manifest, authentication/session handling and guidance for keeping secrets and PII out of the Netomi iOS Chat SDK.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-09
+---
+
+# Security and access
 
 [← Back to documentation index](../README.md)
 
@@ -25,7 +34,7 @@ The SDK ships an Apple **privacy manifest** (`PrivacyInfo.xcprivacy`) describing
 ## 🔐 Authentication & sessions
 
 - For bots configured for authenticated sessions, identity is established with a **JWT** you provide at launch and on reauthorization. See **[Events & Authentication](events-and-auth.md)**.
-- Treat JWTs as short-lived credentials: generate them server-side, scope them to the user, and refresh them through the reauthorization flow rather than embedding long-lived tokens in the app.
+- Treat JWTs as short-lived credentials: generate them server-side, scope them to the user, and refresh them with `refreshToken(jwt:)` or the reauthorization flow rather than embedding long-lived tokens in the app.
 - Use `clearChatSession()` when a user logs out or switches accounts so the next session starts clean. It ends any active conversation, dismisses the chat UI if visible, and clears the stored session state.
 
 ---
@@ -45,7 +54,7 @@ Some APIs forward data to the AI backend or attach it to network requests. Send 
 ## ✅ Pre-submission checklist
 
 - [ ] Confirm your app's own `PrivacyInfo.xcprivacy` declares any data **your app** collects, including attributes you pass to the SDK.
-- [ ] Generate JWTs server-side and refresh via the reauthorization flow.
+- [ ] Generate JWTs server-side. Refresh them before they expire with `refreshToken(jwt:)` (see **[Refresh a JWT](events-and-auth.md#refresh-a-jwt)**), and answer `.reauthorizationRequest` through the reauthorization flow.
 - [ ] Verify no secrets are passed via custom parameters or custom headers.
 - [ ] Keep SDK logging at `.none` in production (see **[Advanced](advanced.md)**).
 
@@ -55,4 +64,4 @@ Some APIs forward data to the AI backend or attach it to network requests. Send 
 
 - Runtime controls (headers, logging) → **[Advanced](advanced.md)**
 - JWT auth and reauthorization → **[Events & Authentication](events-and-auth.md)**
-- Something not working? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- Something not working? → **[Runbook](runbook.md)**

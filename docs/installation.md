@@ -1,3 +1,12 @@
+---
+title: Installation
+summary: Installing the Netomi iOS Chat SDK via Swift Package Manager, the CocoaPods sunset and migration, and managed dependencies.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-03
+---
+
 # Installation
 
 [← Back to documentation index](../README.md)
@@ -49,7 +58,7 @@ Netomi's own CocoaPods sunset, and CocoaPods.org's own infrastructure change, ar
    https://github.com/msgai/netomi-chat-ios.git
    ```
 
-3. Select the tag or branch: `2.5.0`
+3. Select the tag or branch: `2.6.0`
 
 4. Choose package products:
 
@@ -88,10 +97,10 @@ Netomi's own CocoaPods sunset, and CocoaPods.org's own infrastructure change, ar
 
    ```ruby
    # Base SDK without optional analytics
-   pod 'NetomiChatSDK', '2.5.0'
+   pod 'NetomiChatSDK', '2.6.0'
 
    # Optional analytics support. Mixpanel is the current provider.
-   # pod 'NetomiChatSDK/Analytics', '2.5.0'
+   # pod 'NetomiChatSDK/Analytics', '2.6.0'
    ```
 
 2. Run:
@@ -147,7 +156,7 @@ CocoaPods support has ended. Move existing `NetomiChatSDK` CocoaPods integration
 6. **Build and run.** Your `import Netomi` / `import NetomiAnalytics` statements and `NetomiAnalyticsSupport.enable()` call are unchanged — no API changes are required to migrate.
 7. **Delete `Podfile.lock`** and any leftover `Pods/` directory once the build succeeds on SPM.
 
-> Hitting an issue during migration? See **[Troubleshooting & FAQ](troubleshooting.md)**, or contact [support@netomi.com](mailto:support@netomi.com).
+> Hitting an issue during migration? See **[Runbook](runbook.md)**, or contact [support@netomi.com](mailto:support@netomi.com).
 
 ---
 
@@ -171,4 +180,4 @@ Do not add separate versions of these dependencies unless `Netomi` support asks 
 Installed the SDK? Continue to **[Usage](usage.md)** to initialize and launch
 the chat.
 
-> Hitting a build or install error? See **[Troubleshooting & FAQ](troubleshooting.md)**.
+> Hitting a build or install error? See **[Runbook](runbook.md)**.

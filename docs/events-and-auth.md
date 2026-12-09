@@ -1,3 +1,12 @@
+---
+title: Events and authentication
+summary: JWT authentication, receiving SDK events, sending events to the SDK, and error-event masking.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-09
+---
+
 # Events & Authentication
 
 [← Back to documentation index](../README.md)
@@ -65,8 +74,89 @@ NetomiChat.shared.launch(jwt: "your-jwt-token")
 - `launchWithQueryAsync(_:jwt:)`: Optional. Async variant with a prefilled query.
 - `.reauthorizationSuccess`: Required if the session was started with JWT.
 - `.reauthorizationFailure`: Optional. You can omit the JWT.
+- `refreshToken(jwt:)`: Required. Replaces the JWT of a conversation started with a JWT. See [Refresh a JWT](#refresh-a-jwt).
 - Other events: Optional. The JWT is ignored if it is not applicable.
 
+### Refresh a JWT
+
+Because an expiring JWT does not trigger a reauthorization request, your app is responsible for keeping the token current. Use `refreshToken(jwt:)` to replace the JWT of an active conversation before it expires. The SDK validates the new JWT with Netomi, stores it and reports the result through the returned `Result`. The conversation continues without interruption, and nothing is shown to the customer or sent to the bot.
+
+#### Refresh a JWT or answer a reauthorization request?
+
+| Situation | Who starts it | What to call |
+| --- | --- | --- |
+| Your app has a new JWT, usually because the current one is about to expire | Your app | `refreshToken(jwt:)` |
+| A topic workflow needs authentication and the SDK emits `.reauthorizationRequest` | The SDK | `sendEventToSdk` with `.reauthorizationSuccess` or `.reauthorizationFailure`. See [Send Events to SDK](#send-events-to-sdk). |
+| A guest customer signs in during a conversation | Your app or the workflow | `sendEventToSdk` with `.reauthorizationSuccess`. `refreshToken` does not support guest sign-in. |
+
+Don't use both for the same token: the two calls run independently and do not cancel each other, so whichever finishes last wins.
+
+#### Scheduling refreshes
+
+- Refresh well before the JWT expires, not at the exact expiry time, so there is time for the request and at least one retry. For a 15-minute JWT, about 2–3 minutes before expiry is a practical starting point; adjust for network latency and your backend's response time.
+- If a scheduled refresh cannot run while the app is in the background, check the token's expiry when the app returns to the foreground and refresh then.
+- Do not refresh before the chat has been launched, or after the customer has signed out.
+- When the customer signs out, call `clearChatSession()` and stop the refresh timer.
+- Avoid overlapping refreshes, and make sure a delayed response from your backend never replaces a newer token with an older one. The SDK keeps only the latest `refreshToken` call (see `SUPERSEDED` below).
+
+#### Parameters
+
+- `jwt`: The new JSON Web Token. Required; an empty or whitespace-only value fails at once, without a network call.
+- Returns `Result<Void, NCWErrorData>`:
+  - `.success`: the new JWT was accepted and stored.
+  - `.failure(NCWErrorData)`: the refresh failed. See [Refresh errors](#refresh-errors).
+
+`refreshToken(jwt:)` is `async` and can be awaited from any task. The call runs to completion even if the calling task is cancelled.
+
+#### Behavior
+
+- **Only for conversations started with a JWT.** A conversation launched without a JWT (a guest) fails with `CONVERSATION_NOT_AUTHENTICATED` and stays a guest.
+- **On success**, the SDK stores the new JWT and uses it for the rest of the conversation. The current conversation and user details are kept as they are: a refresh swaps the credential only, it never re-points the open session.
+- **Same conversation only.** A refresh is for the conversation that is already open. If the conversation changes while the refresh is in flight, the call fails with `CONVERSATION_CHANGED` and nothing is stored. To start over with the new JWT, call `clearChatSession()` and launch again.
+- **On failure**, nothing changes: the previous JWT and the conversation are kept, so the chat keeps working until the old JWT expires.
+- **Silent to the bot.** Unlike `sendEventToSdk`, `refreshToken` sends nothing to the bot, on success or failure, raises no `error` event and emits no `reauthorization_response` event, sends no reauthorization webhook, and does not reload, reset or otherwise change the chat UI. The returned result is the only result.
+- **Latest call wins.** If you call `refreshToken` again before the previous call finishes, the previous call ends with `SUPERSEDED` and its result is discarded. This applies to `refreshToken` calls only: a reauthorization started by the workflow (`sendEventToSdk` with `.reauthorizationSuccess`) runs independently and is not cancelled by a refresh, so if both are in flight the one that finishes last is the token the SDK keeps.
+- **The token is all that changes.** A refresh does not re-arm invalid-token reporting. If the SDK has already raised the `error` event with `eventSubType` `invalid_auth_token_error` for the open chat (see [JWT rejected mid-chat](#jwt-rejected-mid-chat)), that report stays spent: a later rejection of the refreshed token is not reported to your app again. Answering a `.reauthorizationRequest` with `sendEventToSdk` does re-arm it.
+- **Signing out cancels an in-flight refresh.** If `clearChatSession()` runs while a refresh is in flight, that refresh ends with `SESSION_CLEARED` and its token is not stored, so a late response can never revive a cleared session.
+- **No token in errors.** Error messages never contain the JWT you passed or any other credential; they are masked the same way as [error events](#sensitive-values-in-error-events).
+- If the server later rejects the stored token during the conversation, the [JWT rejected mid-chat](#jwt-rejected-mid-chat) handling still applies.
+
+#### Refresh errors
+
+Check `exceptionCode` and `statusCode`, not the message text. `statusCode` is optional, so check for `nil`.
+
+| `exceptionCode` | `type` | `statusCode` | When | What to do |
+| --- | --- | --- | --- | --- |
+| `MISSING_JWT` | `invalid_argument` | `-1` | `jwt` is empty or whitespace. No network call is made. | Pass a valid JWT. |
+| `NO_ACTIVE_CONVERSATION` | `invalid_state` | `-1` | There is no conversation, or it timed out from inactivity. | Nothing to refresh. Pass the new JWT to the next `launch`. |
+| `CONVERSATION_NOT_AUTHENTICATED` | `invalid_state` | `-1` | The conversation was started without a JWT. | To sign in a guest, use `sendEventToSdk` with `.reauthorizationSuccess`. |
+| `SUPERSEDED` | `invalid_state` | `-1` | A newer `refreshToken` call replaced this one. | Nothing; wait for the newer call's result. |
+| `SESSION_CLEARED` | `invalid_state` | `-1` | The session was cleared (for example by `clearChatSession()`) while the refresh was in flight. | Nothing; the token was not applied. Pass the new JWT to the next `launch`. |
+| `CONVERSATION_CHANGED` | `invalid_state` | `-1` | The conversation changed while the token was being refreshed, so the new token was not applied. | Don't retry. To use this JWT, call `clearChatSession()` and launch again with it. |
+| `INVALID_RESPONSE` | `invalid_response` | `-1` | The backend accepted the token but answered without a usable result. | Retry later. |
+| `nil` | `refresh_token_failed` | HTTP status, such as `401` | The backend rejected the request. | For `401`, get a new JWT from your backend. For other statuses, retry later. |
+| `nil` | `refresh_token_failed` | `-1009`, `-1001`, `-1005` or `-1` | No network (`-1009`), timeout (`-1001`), connection lost (`-1005`) or another connection error (`-1`). | Retry with the same JWT once the device is back online. |
+
+```swift
+Task {
+    switch await NetomiChat.shared.refreshToken(jwt: newJWT) {
+    case .success:
+        print("Token refreshed")
+
+    case .failure(let error):
+        if error.statusCode == 401 {
+            // Token rejected: fetch a new JWT from your backend.
+        } else if error.exceptionCode == "CONVERSATION_CHANGED" {
+            // The conversation changed: the token was not stored. Don't retry it.
+        } else if error.exceptionCode == "SUPERSEDED" || error.exceptionCode == "SESSION_CLEARED" {
+            // Replaced by a newer call, or the session was cleared: nothing to do.
+        } else {
+            // Not authenticated, no conversation or a network error; retry later if needed.
+        }
+        print("Token refresh failed: \(error.localizedDescription)")
+    }
+}
+```
 ---
 
 ## 🔔 Event Handling
@@ -327,11 +417,13 @@ do {
 | `.reauthorizationFailure` | Reauthorization failed. |
 | `.custom` | Vendor/app-specific event. Requires `eventName`. |
 
+To refresh a JWT without sending an event, use [`refreshToken(jwt:)`](#refresh-a-jwt).
+
 ---
 
 ### ➡️ Related
 
 - Launch the chat (with or without a JWT) → **[Usage](usage.md)**
 - Pass extra metadata or custom headers → **[Advanced](advanced.md)**
-- JWT handling, consent, and PII → **[Security & Privacy](security-and-privacy.md)**
-- Auth or event issues? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- JWT handling, consent, and PII → **[Security and access](security.md)**
+- Auth or event issues? → **[Runbook](runbook.md)**

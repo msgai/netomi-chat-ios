@@ -1,4 +1,13 @@
-# Troubleshooting & FAQ
+---
+title: Runbook
+summary: Debugging guidance, common integration issues and FAQ for the Netomi iOS Chat SDK.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-09
+---
+
+# Runbook
 
 [← Back to documentation index](../README.md)
 
@@ -70,6 +79,7 @@ The same error is also delivered as an `.error` event through `getEventUpdatesFr
 | Chat won't launch, or `launchAsync` returns `false` | SDK not initialized, invalid `botRefId`/`env`, or bot config could not be fetched | Pass an `errorHandler` to `initialize(...)` and to `launch` and inspect `NCWErrorData`. For example, `REQUIRED_BOT_REFERENCE_ID` or `INVALID_BOT_REFERENCE_ID` means the `botRefId` is wrong. See [Usage](usage.md#optional-handle-initialization-errors). Set log level to `.info`. |
 | No bot messages arrive | Real-time connection or session not established (network/auth) | Check device connectivity. For authenticated bots, confirm the JWT flow. Watch for the `.error` event and review `.info` logs. |
 | Reauthorization keeps repeating | Missing or expired JWT on `.reauthorizationSuccess` | Respond to `.reauthorizationRequest` with a **fresh, valid** JWT via `sendEventToSdk(type: .reauthorizationSuccess, jwt:)`. See [Events & Authentication](events-and-auth.md). |
+| `refreshToken(jwt:)` returns `.failure` | `401`: the server rejected the new JWT. `CONVERSATION_NOT_AUTHENTICATED`: the session was started without a JWT. `MISSING_JWT`: the JWT was blank. `NO_ACTIVE_CONVERSATION`: no conversation has started yet. `SUPERSEDED`: a newer `refreshToken` call replaced this one. `SESSION_CLEARED`: the session was cleared while the refresh was in flight. `CONVERSATION_CHANGED`: the conversation changed while the token was being refreshed, so the token was not stored. `INVALID_RESPONSE`: the server accepted the token but answered without a conversation id. | For `401`, fetch a new JWT from your backend and call again. For a guest session, launch with a JWT instead. Ignore `SUPERSEDED` and `SESSION_CLEARED`. For `CONVERSATION_CHANGED`, don't retry: call `clearChatSession()` and launch again with the new JWT. Retry other failures. The stored token and conversation are kept on every failure. See [Events & Authentication](events-and-auth.md#refresh-a-jwt). |
 | `sendEventToSdk(...)` throws | Missing JWT, missing/duplicate custom event name, or non-JSON payload | Handle `NetomiEventError`: provide a JWT for `.reauthorizationSuccess`, give a non-reserved `eventName` for `.custom`, and ensure `data` is JSON-serializable. |
 | UI theming not applied | `update*Configuration(...)` called **after** `launch()` | Apply all theming overrides **before** `launch()`. See [UI Theming](ui-theming.md). |
 | `themeMode: "auto"` (or `overrideThemeMode(.auto)`) always shows light, or always shows dark, ignoring the device's Dark Mode setting | Your app's Info.plist locks `UIUserInterfaceStyle` to a single style, so the device's actual appearance never reaches your app | Remove the `UIUserInterfaceStyle` key (or set it to `Automatic`) if you want `.auto` to track the device live. If your app intentionally supports only one appearance, use the matching explicit `themeMode`/`overrideThemeMode` instead of `.auto`. See [UI Theming](ui-theming.md#auto-requires-your-app-to-support-both-appearances). |
@@ -122,6 +132,9 @@ Use `launchAsync` only when your app needs to know whether the chat UI was actua
 **Is a JWT required?**
 Only if your bot is configured for authenticated sessions. Otherwise pass `nil` (or omit it) for a guest session. A JWT passed to a non-authenticated bot is safely ignored. See [Events & Authentication](events-and-auth.md).
 
+**How do I refresh a JWT before it expires?**
+Call `await NetomiChat.shared.refreshToken(jwt:)` with the new token and check the returned result rather than your event listener: the call is silent and sends no events. It works only for a session started with a JWT. See [Events & Authentication](events-and-auth.md#refresh-a-jwt).
+
 **How do I switch users or handle logout?**
 Call `clearChatSession()` to end any active conversation, dismiss the chat UI if visible, and clear the stored session state. Then launch again with the new user's JWT (authenticated) or without one (guest).
 
@@ -166,5 +179,5 @@ If logging and the steps above don't resolve the issue, contact Netomi support w
 - Core launch & lifecycle → **[Usage](usage.md)**
 - JWT auth and events → **[Events & Authentication](events-and-auth.md)**
 - Push notification setup → **[Push Notifications](push-notifications.md)**
-- Consent, privacy manifest, secrets → **[Security & Privacy](security-and-privacy.md)**
+- Consent, privacy manifest, secrets → **[Security and access](security.md)**
 - Upgrading and removed APIs → **[Migration Guide](migration.md)**

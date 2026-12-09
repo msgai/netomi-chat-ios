@@ -1,3 +1,12 @@
+---
+title: Usage
+summary: The core chat lifecycle: initialize, launch, hide, resume and reset the chat, with error handling and async launch.
+owner: Netomi
+status: active
+type: library
+lastReviewed: 2026-12-03
+---
+
 # Usage
 
 [← Back to documentation index](../README.md)
@@ -305,4 +314,4 @@ NetomiChat.shared.clearChatSession()
 - Push notifications → **[Push Notifications](push-notifications.md)**
 - Authenticated sessions → **[Events & Authentication](events-and-auth.md)**
 - Configure consent, menus, headers, and logging → **[Advanced](advanced.md)**
-- Something not working? → **[Troubleshooting & FAQ](troubleshooting.md)**
+- Something not working? → **[Runbook](runbook.md)**
