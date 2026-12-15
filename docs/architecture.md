@@ -15,7 +15,7 @@ This repository is the **Swift Package distribution** of the Netomi iOS Chat SDK
 
 | Target | Kind / path | Public product | Role |
 | --- | --- | --- | --- |
-| `NetomiCore` | `binaryTarget`, `NetomiCore.xcframework.zip` from the GitHub release `v2.6.0` (URL + checksum in `Package.swift`) | no | Core SDK: `NetomiChat`, UI, networking. Lottie and AWS IoT are statically embedded with hidden symbols. |
+| `NetomiCore` | `binaryTarget`, `NetomiCore.xcframework.zip` from the GitHub release `v2.6.1` (URL + checksum in `Package.swift`) | no | Core SDK: `NetomiChat`, UI, networking. Lottie and AWS IoT are statically embedded with hidden symbols. |
 | `Netomi` | `Sources/Netomi/Netomi.swift` | `Netomi` | Contains only `@_exported import NetomiCore`, so `import Netomi` exposes the whole public API. |
 | `NetomiAnalytics` | `Sources/NetomiAnalytics/` | `NetomiAnalytics` | Optional Mixpanel analytics. Depends on `Netomi`, `NetomiCore`, `mixpanel-swift`. |
 | `NetomiVoiceSTT` | `Sources/NetomiVoiceSTT/` | `NetomiVoiceSTT` | Optional speech-to-text via the Microsoft Speech SDK (`speech-sdk-spm`). |

@@ -42,8 +42,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "NetomiCore",
-            url: "https://github.com/msgai/netomi-chat-ios/releases/download/v2.6.0/NetomiCore.xcframework.zip",
-            checksum: "96d25035490d97354b7a561aa92ab5af1ba822b9780c983c8fa9ccc02cbadcdb"
+            url: "https://github.com/msgai/netomi-chat-ios/releases/download/v2.6.1/NetomiCore.xcframework.zip",
+            checksum: "8f970a7de8596463695028bc9048e65f67c515ec63960ac53abbcfb7e7e2301c"
         ),
         .target(
             name: "Netomi",

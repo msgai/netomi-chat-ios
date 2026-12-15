@@ -11,8 +11,8 @@ lastReviewed: 2026-12-03
 
 ## Distribution
 
-- **Swift Package Manager only.** Consumers add `https://github.com/msgai/netomi-chat-ios.git` at a version tag (currently `2.6.0` in the docs).
-- The closed-source core ships as a **binary release asset**: `Package.swift` declares `NetomiCore` as a `binaryTarget` with a `url` of `https://github.com/msgai/netomi-chat-ios/releases/download/v2.6.0/NetomiCore.xcframework.zip` and a `checksum`.
+- **Swift Package Manager only.** Consumers add `https://github.com/msgai/netomi-chat-ios.git` at a version tag (currently `2.6.1` in the docs).
+- The closed-source core ships as a **binary release asset**: `Package.swift` declares `NetomiCore` as a `binaryTarget` with a `url` of `https://github.com/msgai/netomi-chat-ios/releases/download/v2.6.1/NetomiCore.xcframework.zip` and a `checksum`.
 - CocoaPods is no longer supported; `NetomiChatSDK.podspec` is legacy and no new pod versions are published.
 
 ## Releasing a version

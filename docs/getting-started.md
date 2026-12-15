@@ -26,7 +26,7 @@ Full details, including managed dependency versions, are in [Installation](insta
 ### 1. Install
 
 Add the package with **Swift Package Manager** (recommended) using tag
-`2.6.0`:
+`2.6.1`:
 
 ```text
 https://github.com/msgai/netomi-chat-ios.git
